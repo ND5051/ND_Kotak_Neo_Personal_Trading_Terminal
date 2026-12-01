@@ -323,7 +323,7 @@ class OptionChainService:
                             d_oi = int(float(c_oi.get("chg") or 0))
 
                             call_quote = OptionContractQuote(
-                                instrument_token=c_inst.get("neoSymbol", "").split("|")[-1] or str(int(k)),
+                                instrument_token=(c_inst.get("neoSymbol") or "").split("|")[-1] or str(int(k)),
                                 trading_symbol=c_inst.get("symbol", f"{sym}{expiry_token}{int(k)}CE"),
                                 option_type="CE",
                                 strike_price=k,
@@ -362,7 +362,7 @@ class OptionChainService:
                             d_oi = int(float(p_oi.get("chg") or 0))
 
                             put_quote = OptionContractQuote(
-                                instrument_token=p_inst.get("neoSymbol", "").split("|")[-1] or str(int(k)),
+                                instrument_token=(p_inst.get("neoSymbol") or "").split("|")[-1] or str(int(k)),
                                 trading_symbol=p_inst.get("symbol", f"{sym}{expiry_token}{int(k)}PE"),
                                 option_type="PE",
                                 strike_price=k,
