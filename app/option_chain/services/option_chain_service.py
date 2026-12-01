@@ -268,7 +268,8 @@ class OptionChainService:
                     spot_info = chain_resp.get("spot", {})
                     common = chain_resp.get("common_data", {})
 
-                    live_spot = float(spot_info.get("ltp") or spot_price)
+                    fut_info = chain_resp.get("future", {}) or {}
+                    live_spot = float(spot_info.get("ltp") or fut_info.get("ltp") or spot_price or 0.0)
                     step = spec.strike_step
                     atm_strike = round(live_spot / step) * step
 
@@ -286,7 +287,10 @@ class OptionChainService:
 
                     all_ks = sorted(set(calls_by_k.keys()).union(puts_by_k.keys()))
                     if all_ks:
-                        atm_strike = min(all_ks, key=lambda k: abs(k - live_spot))
+                        if live_spot > 0:
+                            atm_strike = min(all_ks, key=lambda k: abs(k - live_spot))
+                        else:
+                            atm_strike = all_ks[len(all_ks) // 2]
                     else:
                         atm_strike = round(live_spot / step) * step
                     atm_diffs = sorted(all_ks, key=lambda k: abs(k - atm_strike))
