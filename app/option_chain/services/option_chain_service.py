@@ -260,7 +260,7 @@ class OptionChainService:
                     exchange=exch,
                     underlying=sym,
                     expiry=active_expiry,
-                    count=(100 if exch == "mcx_fo" else 50) if filter_preset == StrikeFilterPreset.ALL else window * 2,
+                    count=(100 if exch == "mcx_fo" else (50 if filter_preset == StrikeFilterPreset.ALL else window * 2)),
                 )
                 if isinstance(chain_resp, dict) and "call" in chain_resp and "put" in chain_resp:
                     raw_calls_data = chain_resp.get("call", [])
@@ -270,6 +270,9 @@ class OptionChainService:
 
                     fut_info = chain_resp.get("future", {}) or {}
                     live_spot = float(spot_info.get("ltp") or fut_info.get("ltp") or spot_price or 0.0)
+                    prev_spot = float(spot_info.get("prevClose") or fut_info.get("prevClose") or 0.0)
+                    spot_chg = round(live_spot - prev_spot, 2) if (live_spot > 0 and prev_spot > 0) else 0.0
+                    spot_chg_pct = round((spot_chg / prev_spot) * 100.0, 2) if prev_spot > 0 else 0.0
                     step = spec.strike_step
                     atm_strike = round(live_spot / step) * step
 
