@@ -448,7 +448,8 @@ class OptionChainService:
                         max_put_oi_strike=max_put_oi_strike,
                     )
             except Exception as e:
-                logger.warning(f"Live option chain query failed for {sym} ({active_expiry}): {e}")
+                import traceback
+                logger.warning(f"Live option chain query failed for {sym} ({active_expiry}): {e}\n{traceback.format_exc()}")
                 raise ApplicationException(
                     message=f"Live option chain data is not available from broker for {sym} {active_expiry}.",
                     error_code="OPTION_CHAIN_UNAVAILABLE",
