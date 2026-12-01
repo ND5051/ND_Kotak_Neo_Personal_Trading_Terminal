@@ -455,7 +455,12 @@ class OptionChainService:
                     status_code=502,
                 )
 
-        # Step B: Offline Fallback Generator (if broker offline or test sandbox)
+        # Step B: No synthetic fallback — require live broker session
+        raise ApplicationException(
+            message=f"Live broker session is not connected. Cannot fetch option chain for {sym}.",
+            error_code="BROKER_NOT_CONNECTED",
+            status_code=503,
+        )
 
         # Calculate ATM Strike
         step = spec.strike_step

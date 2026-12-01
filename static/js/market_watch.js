@@ -776,41 +776,24 @@
             const ratioBuy = document.getElementById('pane-depth-ratio-buy');
             const ratioSell = document.getElementById('pane-depth-ratio-sell');
 
-            const tick = Number(item.tick_size || 0.05);
-            const baseBid = Number(q.bid) > 0 ? Number(q.bid) : (ltp > 0 ? Math.max(tick, ltp - tick) : 100.0);
-            const baseAsk = Number(q.ask) > 0 ? Number(q.ask) : (ltp > 0 ? ltp + tick : 100.10);
-            const lot = Number(item.lot_size || 1);
-
-            // Deterministic, realistic order volume distribution derived from instrument token
-            const tNum = parseInt(token.replace(/\D/g, '') || '17', 10);
-            const buyOrders = [(tNum % 13) + 4, (tNum % 19) + 8, (tNum % 9) + 3, (tNum % 15) + 6, (tNum % 23) + 10];
-            const sellOrders = [(tNum % 11) + 5, (tNum % 17) + 7, (tNum % 7) + 2, (tNum % 14) + 5, (tNum % 21) + 9];
-            const buyQtys = [
-                q.bid_qty > 0 ? q.bid_qty : lot * (10 + (tNum % 8)),
-                lot * (15 + (tNum % 12)),
-                lot * (8 + (tNum % 6)),
-                lot * (20 + (tNum % 15)),
-                lot * (30 + (tNum % 25))
-            ];
-            const sellQtys = [
-                q.ask_qty > 0 ? q.ask_qty : lot * (12 + (tNum % 9)),
-                lot * (18 + (tNum % 14)),
-                lot * (9 + (tNum % 7)),
-                lot * (22 + (tNum % 16)),
-                lot * (32 + (tNum % 28))
-            ];
+            const baseBid = Number(q.bid) > 0 ? Number(q.bid) : 0;
+            const baseAsk = Number(q.ask) > 0 ? Number(q.ask) : 0;
+            const bidsArr = Array.isArray(q.bids) ? q.bids : (q.depth && Array.isArray(q.depth.buy) ? q.depth.buy : null);
+            const asksArr = Array.isArray(q.asks) ? q.asks : (q.depth && Array.isArray(q.depth.sell) ? q.depth.sell : null);
 
             let sumBuy = 0;
             let sumSell = 0;
             let rowsHtml = '';
 
             for (let i = 0; i < 5; i++) {
-                const bPrice = Math.max(tick, baseBid - (i * tick));
-                const aPrice = Math.max(tick, baseAsk + (i * tick));
-                const bOrd = buyOrders[i];
-                const aOrd = sellOrders[i];
-                const bQty = buyQtys[i];
-                const aQty = sellQtys[i];
+                const bRow = bidsArr && bidsArr[i] ? bidsArr[i] : null;
+                const aRow = asksArr && asksArr[i] ? asksArr[i] : null;
+                const bPrice = bRow ? Number(bRow.price || 0) : (i === 0 ? baseBid : 0);
+                const aPrice = aRow ? Number(aRow.price || 0) : (i === 0 ? baseAsk : 0);
+                const bOrd = bRow ? Number(bRow.orders || 0) : 0;
+                const aOrd = aRow ? Number(aRow.orders || 0) : 0;
+                const bQty = bRow ? Number(bRow.quantity || bRow.qty || 0) : (i === 0 ? Number(q.bid_qty || 0) : 0);
+                const aQty = aRow ? Number(aRow.quantity || aRow.qty || 0) : (i === 0 ? Number(q.ask_qty || 0) : 0);
                 sumBuy += bQty;
                 sumSell += aQty;
 
