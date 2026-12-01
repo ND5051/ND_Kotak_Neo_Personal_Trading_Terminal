@@ -569,10 +569,10 @@
 
                 const cLtp = Number(c.ltp !== undefined ? c.ltp : (c.last_price || 0));
                 const pLtp = Number(p.ltp !== undefined ? p.ltp : (p.last_price || 0));
-                const cBid = Number(c.bid_price !== undefined ? c.bid_price : (c.bid !== undefined ? c.bid : (cLtp > 0 ? Math.max(0.05, cLtp - 0.20) : 0)));
-                const cAsk = Number(c.ask_price !== undefined ? c.ask_price : (c.ask !== undefined ? c.ask : (cLtp > 0 ? cLtp + 0.20 : 0)));
-                const pBid = Number(p.bid_price !== undefined ? p.bid_price : (p.bid !== undefined ? p.bid : (pLtp > 0 ? Math.max(0.05, pLtp - 0.20) : 0)));
-                const pAsk = Number(p.ask_price !== undefined ? p.ask_price : (p.ask !== undefined ? p.ask : (pLtp > 0 ? pLtp + 0.20 : 0)));
+                const cBid = Number(c.bid_price ?? c.bid ?? 0);
+                const cAsk = Number(c.ask_price ?? c.ask ?? 0);
+                const pBid = Number(p.bid_price ?? p.bid ?? 0);
+                const pAsk = Number(p.ask_price ?? p.ask ?? 0);
 
                 const cOi = c.open_interest || 0;
                 const pOi = p.open_interest || 0;
@@ -683,10 +683,10 @@
 
                 const cLtp = c.ltp !== undefined ? c.ltp : (c.last_price || 0);
                 const pLtp = p.ltp !== undefined ? p.ltp : (p.last_price || 0);
-                const cBid = Number(c.bid_price !== undefined ? c.bid_price : (c.bid !== undefined ? c.bid : (cLtp > 0 ? Math.max(0.05, cLtp - 0.20) : 0)));
-                const cAsk = Number(c.ask_price !== undefined ? c.ask_price : (c.ask !== undefined ? c.ask : (cLtp > 0 ? cLtp + 0.20 : 0)));
-                const pBid = Number(p.bid_price !== undefined ? p.bid_price : (p.bid !== undefined ? p.bid : (pLtp > 0 ? Math.max(0.05, pLtp - 0.20) : 0)));
-                const pAsk = Number(p.ask_price !== undefined ? p.ask_price : (p.ask !== undefined ? p.ask : (pLtp > 0 ? pLtp + 0.20 : 0)));
+                const cBid = Number(c.bid_price ?? c.bid ?? 0);
+                const cAsk = Number(c.ask_price ?? c.ask ?? 0);
+                const pBid = Number(p.bid_price ?? p.bid ?? 0);
+                const pAsk = Number(p.ask_price ?? p.ask ?? 0);
                 const cOi = c.open_interest || 0;
                 const pOi = p.open_interest || 0;
                 const cChgOi = c.change_in_oi !== undefined ? c.change_in_oi : (c.change_oi || 0);
