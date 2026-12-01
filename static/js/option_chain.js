@@ -421,6 +421,12 @@
                 }
             } catch (err) {
                 console.error('[OptionChain] Fetch matrix error:', err);
+                if (!isSilent) {
+                    const tbody = document.getElementById('oc-matrix-tbody');
+                    if (tbody) {
+                        tbody.innerHTML = `<tr><td colspan="15" class="text-center text-muted" style="padding: 32px;">Live option chain data is not available from broker for ${this.symbol} ${this.expiry}.</td></tr>`;
+                    }
+                }
             }
         }
 
