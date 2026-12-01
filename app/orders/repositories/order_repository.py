@@ -5,10 +5,10 @@ Provides relational database access for orders, order transition events, and tra
 """
 
 from abc import ABC, abstractmethod
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import time
 from typing import Any, Dict, List, Optional
-from sqlalchemy import desc, select
+from sqlalchemy import desc, or_, select
 from sqlalchemy.orm import Session as DbSession
 
 from app.models.db import db_session
@@ -201,29 +201,50 @@ class OrderRepository(BaseRepository[OrderModel], OrderRepositoryInterface):
         if user_id is not None:
             stmt = stmt.where(OrderModel.user_id == user_id)
 
+        open_statuses = [
+            OrderStatus.ACKNOWLEDGED.value,
+            OrderStatus.TRIGGER_PENDING.value,
+            OrderStatus.PARTIALLY_FILLED.value,
+            OrderStatus.RECONCILING.value,
+        ]
+        ist_now = datetime.now(timezone(timedelta(hours=5, minutes=30)))
+        today_start_utc = ist_now.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc).replace(tzinfo=None)
+
         if status:
             status_clean = (status.value if hasattr(status, "value") else str(status)).strip().upper()
             if status_clean == "OPEN":
+                stmt = stmt.where(OrderModel.status.in_(open_statuses))
+            elif status_clean in ("COMPLETED", "EXECUTED"):
                 stmt = stmt.where(
-                    OrderModel.status.in_(
-                        [
-                            OrderStatus.ACKNOWLEDGED.value,
-                            OrderStatus.TRIGGER_PENDING.value,
-                            OrderStatus.PARTIALLY_FILLED.value,
-                            OrderStatus.RECONCILING.value,
-                        ]
-                    )
+                    OrderModel.status == OrderStatus.FILLED.value,
+                    OrderModel.created_at >= today_start_utc,
                 )
-            elif status_clean == "COMPLETED":
-                stmt = stmt.where(OrderModel.status == OrderStatus.FILLED.value)
             elif status_clean == "REJECTED":
                 stmt = stmt.where(
                     OrderModel.status.in_(
                         [OrderStatus.REJECTED.value, OrderStatus.FAILED.value]
-                    )
+                    ),
+                    OrderModel.created_at >= today_start_utc,
                 )
             elif status_clean != "ALL":
-                stmt = stmt.where(OrderModel.status == status_clean)
+                stmt = stmt.where(
+                    OrderModel.status == status_clean,
+                    OrderModel.created_at >= today_start_utc,
+                )
+            else:
+                stmt = stmt.where(
+                    or_(
+                        OrderModel.created_at >= today_start_utc,
+                        OrderModel.status.in_(open_statuses),
+                    )
+                )
+        else:
+            stmt = stmt.where(
+                or_(
+                    OrderModel.created_at >= today_start_utc,
+                    OrderModel.status.in_(open_statuses),
+                )
+            )
 
         if symbol:
             stmt = stmt.where(OrderModel.trading_symbol.ilike(f"%{symbol.strip()}%"))

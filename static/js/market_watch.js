@@ -718,6 +718,18 @@
             this.renderDepthWorkbench(item);
         }
 
+        formatLtt(val) {
+            const pad = (n) => String(n).padStart(2, '0');
+            const formatDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+            if (!val) return formatDate(new Date());
+            const num = Number(val);
+            if (!Number.isNaN(num) && num > 1000000000) {
+                const ms = num < 100000000000 ? num * 1000 : num;
+                return formatDate(new Date(ms));
+            }
+            return String(val);
+        }
+
         renderDepthWorkbench(item) {
             const emptyEl = document.getElementById('mw-depth-empty');
             const cardEl = document.getElementById('mw-depth-card');
@@ -866,8 +878,7 @@
 
             if (ltqEl) ltqEl.textContent = (q.last_quantity || lot).toLocaleString('en-IN');
             if (lttEl) {
-                const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 19);
-                lttEl.textContent = q.last_trade_time || nowStr;
+                lttEl.textContent = this.formatLtt(q.last_trade_time);
             }
 
             // 5. Context-Aware Derivatives vs Cash Fields
@@ -1234,6 +1245,13 @@
 
                 // 5. Update Inline Market Depth Workbench if currently selected scrip matches
                 if (this.selectedScrip && String(this.selectedScrip.instrument_token) === token) {
+                    this.selectedScrip.quote = {
+                        ...(this.selectedScrip.quote || {}),
+                        ltp: ltp,
+                        change: chg,
+                        percent_change: pct,
+                        ...q,
+                    };
                     this.renderDepthWorkbench(this.selectedScrip);
                 }
             });

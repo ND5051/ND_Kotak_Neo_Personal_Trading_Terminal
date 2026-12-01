@@ -139,10 +139,7 @@ class OptionChainService:
 
                     if expiries:
                         expiries.sort(key=lambda e: e.expiry_date)
-                        # For equities, cap to 3 active monthly contracts (near, next, far)
-                        if not spec.is_index:
-                            return expiries[:3]
-                        return expiries[:7]
+                        return expiries
             except Exception as e:
                 logger.warning(f"Live expiries fetch failed for {sym}, using offline generator: {e}")
 
@@ -265,7 +262,7 @@ class OptionChainService:
                     exchange=exch,
                     underlying=sym,
                     expiry=active_expiry,
-                    count=window * 2,
+                    count=200 if filter_preset == StrikeFilterPreset.ALL else window * 2,
                 )
                 if isinstance(chain_resp, dict) and "call" in chain_resp and "put" in chain_resp:
                     raw_calls_data = chain_resp.get("call", [])
@@ -295,7 +292,7 @@ class OptionChainService:
                     else:
                         atm_strike = round(live_spot / step) * step
                     atm_diffs = sorted(all_ks, key=lambda k: abs(k - atm_strike))
-                    selected_ks = sorted(atm_diffs[: (window * 2 + 1)])
+                    selected_ks = sorted(atm_diffs) if filter_preset == StrikeFilterPreset.ALL else sorted(atm_diffs[: (window * 2 + 1)])
 
                     oi_broadcast_time = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
                     strike_rows: List[OptionStrikeRow] = []

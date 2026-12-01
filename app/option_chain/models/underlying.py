@@ -18,6 +18,7 @@ class StrikeFilterPreset(str, Enum):
     ATM_10 = "ATM_10"     # ATM ±10 strikes (21 strikes total) - Default
     ATM_15 = "ATM_15"     # ATM ±15 strikes (31 strikes total)
     ATM_20 = "ATM_20"     # ATM ±20 strikes (41 strikes total)
+    ALL = "ALL"           # All available strikes
 
     @classmethod
     def from_value(cls, val: str or int) -> "StrikeFilterPreset":
@@ -29,8 +30,10 @@ class StrikeFilterPreset(str, Enum):
                 return cls.ATM_10
             elif val <= 15:
                 return cls.ATM_15
-            else:
+            elif val <= 20:
                 return cls.ATM_20
+            else:
+                return cls.ALL
 
         raw = str(val).strip().upper()
         if raw in ("5", "ATM_5", "ATM±5", "ATM+-5"):
@@ -41,6 +44,8 @@ class StrikeFilterPreset(str, Enum):
             return cls.ATM_15
         elif raw in ("20", "ATM_20", "ATM±20", "ATM+-20"):
             return cls.ATM_20
+        elif raw in ("ALL", "0"):
+            return cls.ALL
 
         return cls.ATM_10
 
@@ -51,6 +56,7 @@ class StrikeFilterPreset(str, Enum):
             StrikeFilterPreset.ATM_10: 10,
             StrikeFilterPreset.ATM_15: 15,
             StrikeFilterPreset.ATM_20: 20,
+            StrikeFilterPreset.ALL: 50,
         }
         return mapping[self]
 

@@ -260,8 +260,7 @@
     gap: 4px;
 }
 
-.scrip-row:hover .scrip-hover-actions,
-.scrip-row.focused .scrip-hover-actions {
+.scrip-row:hover .scrip-hover-actions {
     display: flex;
 }
 
