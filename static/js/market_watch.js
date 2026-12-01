@@ -853,11 +853,11 @@
             const atp = q.atp || ((openVal + highVal + lowVal + closeVal) / 4);
             if (atpEl) atpEl.textContent = atp ? Number(atp).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A';
 
-            // Circuits (10% standard bands from close)
-            const lc = Number(q.lower_circuit) || (closeVal * 0.9);
-            const uc = Number(q.upper_circuit) || (closeVal * 1.1);
-            if (lcEl) lcEl.textContent = lc.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-            if (ucEl) ucEl.textContent = uc.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            // Circuits from broker feed (N/A if unavailable)
+            const lc = Number(q.lower_circuit) || 0;
+            const uc = Number(q.upper_circuit) || 0;
+            if (lcEl) lcEl.textContent = lc > 0 ? lc.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A';
+            if (ucEl) ucEl.textContent = uc > 0 ? uc.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : 'N/A';
 
             if (ltqEl) ltqEl.textContent = (q.last_quantity || lot).toLocaleString('en-IN');
             if (lttEl) {
@@ -896,9 +896,9 @@
                         underSpot = nLtp ? nLtp.textContent : '24,520.50';
                     } else if (underName.includes('BANK')) {
                         const bLtp = document.getElementById('banknifty-ltp');
-                        underSpot = bLtp ? bLtp.textContent : '52,180.20';
+                        underSpot = bLtp ? bLtp.textContent : 'N/A';
                     } else {
-                        underSpot = (closeVal * 0.99).toFixed(2);
+                        underSpot = 'N/A';
                     }
                     if (underLbl) underLbl.textContent = underName;
                     underEl.textContent = underSpot;

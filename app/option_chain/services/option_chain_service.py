@@ -250,8 +250,6 @@ class OptionChainService:
 
         # Resolve Spot Reference Price
         spot_price = self.underlying_svc.get_spot_ltp(sym)
-        if spot_price <= 0.0:
-            spot_price = 25185.45 if sym == "NIFTY" else 1339.00
 
         # Step A: Query Live Kotak Neo Option Chain API
         client = self._get_neo_client()
