@@ -62,8 +62,10 @@
 
         applyTickToSide(tr, side, contract, q) {
             const newLtp = q.ltp !== undefined ? Number(q.ltp) : contract.ltp;
-            const newBid = q.bid !== undefined && Number(q.bid) > 0 ? Number(q.bid) : contract.bid;
-            const newAsk = q.ask !== undefined && Number(q.ask) > 0 ? Number(q.ask) : contract.ask;
+            const rawBid = q.bid ?? q.bp ?? q.best_bid;
+            const rawAsk = q.ask ?? q.sp ?? q.best_ask;
+            const newBid = rawBid !== undefined && Number(rawBid) > 0 ? Number(rawBid) : contract.bid;
+            const newAsk = rawAsk !== undefined && Number(rawAsk) > 0 ? Number(rawAsk) : contract.ask;
 
             const ltpEl = tr.querySelector(`.${side}-ltp-cell`);
             if (ltpEl && newLtp !== contract.ltp) {
