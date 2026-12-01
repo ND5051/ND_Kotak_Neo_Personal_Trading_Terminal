@@ -209,42 +209,22 @@ class OrderRepository(BaseRepository[OrderModel], OrderRepositoryInterface):
         ]
         ist_now = datetime.now(timezone(timedelta(hours=5, minutes=30)))
         today_start_utc = ist_now.replace(hour=0, minute=0, second=0, microsecond=0).astimezone(timezone.utc).replace(tzinfo=None)
+        stmt = stmt.where(OrderModel.created_at >= today_start_utc)
 
         if status:
             status_clean = (status.value if hasattr(status, "value") else str(status)).strip().upper()
             if status_clean == "OPEN":
                 stmt = stmt.where(OrderModel.status.in_(open_statuses))
             elif status_clean in ("COMPLETED", "EXECUTED"):
-                stmt = stmt.where(
-                    OrderModel.status == OrderStatus.FILLED.value,
-                    OrderModel.created_at >= today_start_utc,
-                )
+                stmt = stmt.where(OrderModel.status == OrderStatus.FILLED.value)
             elif status_clean == "REJECTED":
                 stmt = stmt.where(
                     OrderModel.status.in_(
                         [OrderStatus.REJECTED.value, OrderStatus.FAILED.value]
-                    ),
-                    OrderModel.created_at >= today_start_utc,
-                )
-            elif status_clean != "ALL":
-                stmt = stmt.where(
-                    OrderModel.status == status_clean,
-                    OrderModel.created_at >= today_start_utc,
-                )
-            else:
-                stmt = stmt.where(
-                    or_(
-                        OrderModel.created_at >= today_start_utc,
-                        OrderModel.status.in_(open_statuses),
                     )
                 )
-        else:
-            stmt = stmt.where(
-                or_(
-                    OrderModel.created_at >= today_start_utc,
-                    OrderModel.status.in_(open_statuses),
-                )
-            )
+            elif status_clean != "ALL":
+                stmt = stmt.where(OrderModel.status == status_clean)
 
         if symbol:
             stmt = stmt.where(OrderModel.trading_symbol.ilike(f"%{symbol.strip()}%"))
