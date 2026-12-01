@@ -738,12 +738,11 @@ class OptionChainService:
         Dynamically subscribe all visible option strikes in the chain snapshot to SFeed WebSocket.
         """
         tokens: List[Tuple[str, str]] = []
-        seg = "nse_fo"
         for row in snapshot.strikes:
-            if row.call_quote:
-                tokens.append((seg, row.call_quote.instrument_token))
-            if row.put_quote:
-                tokens.append((seg, row.put_quote.instrument_token))
+            if row.call_quote and row.call_quote.instrument_token:
+                tokens.append((row.call_quote.exchange_segment or "nse_fo", row.call_quote.instrument_token))
+            if row.put_quote and row.put_quote.instrument_token:
+                tokens.append((row.put_quote.exchange_segment or "nse_fo", row.put_quote.instrument_token))
 
         count = 0
         for segment, tok in tokens:
@@ -759,12 +758,11 @@ class OptionChainService:
         Unsubscribe chain strikes when changing expiry or closing workbench to prevent quota exhaustion.
         """
         tokens: List[Tuple[str, str]] = []
-        seg = "nse_fo"
         for row in snapshot.strikes:
-            if row.call_quote:
-                tokens.append((seg, row.call_quote.instrument_token))
-            if row.put_quote:
-                tokens.append((seg, row.put_quote.instrument_token))
+            if row.call_quote and row.call_quote.instrument_token:
+                tokens.append((row.call_quote.exchange_segment or "nse_fo", row.call_quote.instrument_token))
+            if row.put_quote and row.put_quote.instrument_token:
+                tokens.append((row.put_quote.exchange_segment or "nse_fo", row.put_quote.instrument_token))
 
         count = 0
         for segment, tok in tokens:
