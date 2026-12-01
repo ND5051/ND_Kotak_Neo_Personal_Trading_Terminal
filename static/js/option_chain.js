@@ -27,8 +27,65 @@
             this.bindStrategyShortcuts();
             this.loadUnderlyings();
             this.startPolling();
+            this.bindSocketTicks();
 
             console.log('[OptionChainController] Phase 11D Initialized.');
+        }
+
+        bindSocketTicks() {
+            const attach = () => {
+                if (!window.socket) {
+                    setTimeout(attach, 500);
+                    return;
+                }
+                window.socket.on('tick', (q) => {
+                    const view = document.getElementById('view-option-chain');
+                    if (!view || !view.classList.contains('active')) return;
+                    if (!q || !q.instrument_token || !this.strikes || this.strikes.length === 0) return;
+
+                    const token = String(q.instrument_token);
+                    for (const row of this.strikes) {
+                        const tr = document.querySelector(`#oc-matrix-tbody tr[data-strike="${row.strike_price}"]`);
+                        if (!tr) continue;
+
+                        if (row.call && String(row.call.instrument_token) === token) {
+                            this.applyTickToSide(tr, 'call', row.call, q);
+                        }
+                        if (row.put && String(row.put.instrument_token) === token) {
+                            this.applyTickToSide(tr, 'put', row.put, q);
+                        }
+                    }
+                });
+            };
+            attach();
+        }
+
+        applyTickToSide(tr, side, contract, q) {
+            const newLtp = q.ltp !== undefined ? Number(q.ltp) : contract.ltp;
+            const newBid = q.bid !== undefined && Number(q.bid) > 0 ? Number(q.bid) : contract.bid;
+            const newAsk = q.ask !== undefined && Number(q.ask) > 0 ? Number(q.ask) : contract.ask;
+
+            const ltpEl = tr.querySelector(`.${side}-ltp-cell`);
+            if (ltpEl && newLtp !== contract.ltp) {
+                const isUp = newLtp > contract.ltp;
+                ltpEl.textContent = `₹${newLtp.toFixed(2)}`;
+                ltpEl.classList.remove('flash-green', 'flash-red');
+                void ltpEl.offsetWidth;
+                ltpEl.classList.add(isUp ? 'flash-green' : 'flash-red');
+                contract.ltp = newLtp;
+            }
+
+            const bidEl = tr.querySelector(`.${side}-bid-cell`);
+            if (bidEl && newBid !== contract.bid) {
+                bidEl.textContent = newBid > 0 ? `₹${newBid.toFixed(2)}` : '-';
+                contract.bid = newBid;
+            }
+
+            const askEl = tr.querySelector(`.${side}-ask-cell`);
+            if (askEl && newAsk !== contract.ask) {
+                askEl.textContent = newAsk > 0 ? `₹${newAsk.toFixed(2)}` : '-';
+                contract.ask = newAsk;
+            }
         }
 
         startPolling() {
