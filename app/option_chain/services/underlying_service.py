@@ -121,9 +121,6 @@ class UnderlyingService:
             tick_size=0.10,
             is_index=False,
         ),
-            tick_size=0.05,
-            is_index=True,
-        ),
         "RELIANCE": UnderlyingSpecification(
             symbol="RELIANCE",
             display_name="Reliance Industries Ltd",
