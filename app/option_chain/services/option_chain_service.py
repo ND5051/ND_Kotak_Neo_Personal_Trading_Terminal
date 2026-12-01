@@ -260,7 +260,7 @@ class OptionChainService:
                     exchange=exch,
                     underlying=sym,
                     expiry=active_expiry,
-                    count=50 if filter_preset == StrikeFilterPreset.ALL else window * 2,
+                    count=(100 if exch == "mcx_fo" else 50) if filter_preset == StrikeFilterPreset.ALL else window * 2,
                 )
                 if isinstance(chain_resp, dict) and "call" in chain_resp and "put" in chain_resp:
                     raw_calls_data = chain_resp.get("call", [])
