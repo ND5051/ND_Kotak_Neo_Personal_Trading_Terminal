@@ -86,6 +86,13 @@ def get_portfolio_positions():
             tl = price_engine.get_touchline(p.exchange_segment, p.instrument_token)
             if tl and tl.ltp > 0:
                 p.ltp = tl.ltp
+                if p.net_quantity > 0:
+                    p.unrealized_pnl = (p.ltp - p.buy_average) * p.net_quantity
+                elif p.net_quantity < 0:
+                    p.unrealized_pnl = (p.sell_average - p.ltp) * abs(p.net_quantity)
+                else:
+                    p.unrealized_pnl = 0.0
+                p.total_pnl = p.realized_pnl + p.unrealized_pnl
 
     if status_filter == "open":
         filtered = [p for p in positions if p.is_open]
