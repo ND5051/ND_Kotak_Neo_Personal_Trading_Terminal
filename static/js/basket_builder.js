@@ -931,7 +931,9 @@
                 if (execRes.ok) {
                     this.simulateExecutionSuccess(basketId);
                 } else {
-                    this.updateMonitorStatus(`Execution rejected: ${execJson.message || 'Error'}`, 'failed');
+                    const msg = `Execution rejected: ${execJson.message || execJson.error_code || 'Error'}`;
+                    this.updateMonitorStatus(msg, 'failed');
+                    if (window.terminalShell) window.terminalShell.showToast(msg);
                 }
             } catch (err) {
                 console.error('[BasketBuilder] Execute error:', err);

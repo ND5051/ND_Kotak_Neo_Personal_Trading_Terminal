@@ -121,12 +121,20 @@ def execute_basket(basket_id: str):
             available_margin=available_margin,
             current_daily_pnl=current_daily_pnl,
         )
+        if not res.get("success"):
+            logger.warning(
+                f"Basket execution returned failure for {basket_id}: {res.get('error')} - {res.get('message')}",
+                event="BASKET_EXECUTE_FAILED",
+            )
         return api_response(data=res, status_code=200 if res.get("success") else 400)
     except ExecutionModeException as e:
+        logger.warning(f"Basket execution blocked by ExecutionMode for {basket_id}: {e.message}", event="BASKET_EXECUTE_BLOCKED")
         return api_error(error_code=e.error_code, message=e.message, details=e.details, status_code=403)
     except ApplicationException as e:
+        logger.warning(f"Basket execution rejected for {basket_id}: {e.error_code} - {e.message} | details={e.details}", event="BASKET_EXECUTE_REJECTED")
         return api_error(error_code=e.error_code, message=e.message, details=e.details, status_code=e.status_code)
     except Exception as e:
+        logger.error(f"Basket execution crashed for {basket_id}: {e}", event="BASKET_EXECUTE_ERROR")
         return api_error(error_code="BASKET_EXECUTION_FAILED", message=str(e), status_code=500)
 
 
