@@ -75,6 +75,18 @@ def get_portfolio_positions():
 
     positions = portfolio_service.get_positions(position_type=position_type)
 
+    from app.broker.services.subscription_manager import subscription_manager
+    from app.market_watch.services.price_engine import price_engine
+    for p in positions:
+        if p.is_open and p.exchange_segment and p.instrument_token:
+            try:
+                subscription_manager.subscribe(p.exchange_segment, p.instrument_token)
+            except Exception:
+                pass
+            tl = price_engine.get_touchline(p.exchange_segment, p.instrument_token)
+            if tl and tl.ltp > 0:
+                p.ltp = tl.ltp
+
     if status_filter == "open":
         filtered = [p for p in positions if p.is_open]
     elif status_filter == "closed":
