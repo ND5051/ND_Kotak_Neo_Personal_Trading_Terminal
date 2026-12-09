@@ -747,7 +747,7 @@ class OptionChainService:
         count = 0
         for segment, tok in tokens:
             try:
-                self.sub_manager.subscribe(segment, tok)
+                self.sub_manager.subscribe(tok, segment)
                 count += 1
             except Exception:
                 pass
