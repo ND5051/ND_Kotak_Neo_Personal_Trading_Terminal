@@ -758,7 +758,8 @@ class OptionChainService:
         if wire_tokens:
             try:
                 from app.broker.services.websocket_supervisor import ws_supervisor
-                ws_supervisor.subscribe_live_tokens(wire_tokens, is_depth=True)
+                ok = ws_supervisor.subscribe_live_tokens(wire_tokens, is_depth=True)
+                logger.info(f"OptionChain depth subscribe: {len(wire_tokens)} tokens, ok={ok}", event="OC_DEPTH_SUB")
             except Exception as e:
                 logger.warning(f"OptionChain WebSocket depth subscribe failed: {e}")
         return count
