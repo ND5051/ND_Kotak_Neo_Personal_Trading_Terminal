@@ -745,13 +745,11 @@ class OptionChainService:
                 tokens.append((row.put_quote.exchange_segment or "nse_fo", row.put_quote.instrument_token))
 
         count = 0
-        wire_tokens = []
+        wire_tokens = [{"instrument_token": tok, "exchange_segment": segment} for segment, tok in tokens]
         for segment, tok in tokens:
             try:
-                is_new = self.sub_manager.subscribe(tok, segment)
+                self.sub_manager.subscribe(tok, segment)
                 count += 1
-                if is_new:
-                    wire_tokens.append({"instrument_token": tok, "exchange_segment": segment})
             except Exception:
                 pass
 
