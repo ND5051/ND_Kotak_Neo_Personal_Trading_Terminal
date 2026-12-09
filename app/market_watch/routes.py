@@ -246,7 +246,61 @@ def get_quotes_batch():
             parsed_tokens.append((tok, seg))
 
     quotes = price_engine.get_quotes_batch(parsed_tokens)
+
+    # Background REST warm-up for any tokens with no cached quote yet
+    missing = [
+        {"instrument_token": tok, "exchange_segment": seg}
+        for tok, seg in parsed_tokens
+        if tok not in quotes or float(quotes[tok].get("ltp") or 0) <= 0
+    ]
+    if missing:
+        _trigger_rest_quote_warmup(missing)
+
     return api_response(data={"quotes": quotes})
+
+
+_WARMUP_LOCK = __import__("threading").Lock()
+_WARMUP_LAST_TS: dict = {}
+
+
+def _trigger_rest_quote_warmup(missing_tokens: List[dict]) -> None:
+    import threading
+    import time as _time
+
+    now = _time.time()
+    to_fetch = []
+    with _WARMUP_LOCK:
+        for item in missing_tokens:
+            tok = item["instrument_token"]
+            if now - _WARMUP_LAST_TS.get(tok, 0.0) > 30.0:
+                _WARMUP_LAST_TS[tok] = now
+                to_fetch.append(item)
+    if not to_fetch:
+        return
+
+    def _run():
+        try:
+            from app.broker.adapters.kotak_adapter import kotak_adapter
+            client = kotak_adapter.client
+            if not client:
+                return
+            resp = client.quotes(instrument_tokens=to_fetch, quote_type="ltp")
+            rows = resp if isinstance(resp, list) else (resp.get("data", []) if isinstance(resp, dict) else [])
+            for r in rows:
+                tok = str(r.get("exchange_token") or r.get("instrument_token") or r.get("tk") or "").strip()
+                seg = str(r.get("exchange") or r.get("exchange_segment") or r.get("e") or "").strip().lower()
+                ltp = float(r.get("ltp") or r.get("lp") or 0.0)
+                if tok and ltp > 0:
+                    price_engine.ingest_tick({
+                        "tk": tok,
+                        "e": seg,
+                        "lp": ltp,
+                        "c": float(r.get("ohlc", {}).get("close") or r.get("c") or ltp),
+                    })
+        except Exception:
+            pass
+
+    threading.Thread(target=_run, daemon=True).start()
 
 
 @market_watch_bp.route("/stream-status", methods=["GET"])
