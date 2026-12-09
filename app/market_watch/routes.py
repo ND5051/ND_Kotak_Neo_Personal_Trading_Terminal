@@ -286,6 +286,17 @@ def _trigger_rest_quote_warmup(missing_tokens: List[dict]) -> None:
                 return
             resp = client.quotes(instrument_tokens=to_fetch, quote_type="ltp")
             rows = resp if isinstance(resp, list) else (resp.get("data", []) if isinstance(resp, dict) else [])
+            if not rows:
+                rows = []
+                for single in to_fetch:
+                    try:
+                        sr = client.quotes(instrument_tokens=[single], quote_type="ltp")
+                        if isinstance(sr, list):
+                            rows.extend(sr)
+                        elif isinstance(sr, dict) and isinstance(sr.get("data"), list):
+                            rows.extend(sr["data"])
+                    except Exception:
+                        pass
             for r in rows:
                 tok = str(r.get("exchange_token") or r.get("instrument_token") or r.get("tk") or "").strip()
                 seg = str(r.get("exchange") or r.get("exchange_segment") or r.get("e") or "").strip().lower()
