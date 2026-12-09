@@ -201,7 +201,7 @@
         }
 
         createScripRow(item, index) {
-            const q = item.quote || { ltp: 100.0, change: 0.0, percent_change: 0.0 };
+            const q = item.quote || { ltp: 0, change: 0.0, percent_change: 0.0 };
             const isPositive = (q.change || 0) >= 0;
             const chgSign = isPositive ? '+' : '';
             const chgClass = isPositive ? 'text-success' : 'text-danger';
@@ -756,7 +756,7 @@
             if (symEl) symEl.textContent = item.trading_symbol || item.display_name;
             if (segEl) segEl.textContent = (item.exchange_segment || 'NSE').toUpperCase();
 
-            const ltp = Number(q.ltp || 100.0);
+            const ltp = Number(q.ltp || 0);
             const chg = Number(q.change !== undefined ? q.change : (q.net_change !== undefined ? q.net_change : 0.0));
             const pct = Number(q.percent_change !== undefined ? q.percent_change : 0.0);
             const isPos = chg >= 0;
