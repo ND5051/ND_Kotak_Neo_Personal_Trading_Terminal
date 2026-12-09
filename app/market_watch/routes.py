@@ -303,10 +303,10 @@ def _trigger_rest_quote_warmup(missing_tokens: List[dict]) -> None:
                 ltp = float(r.get("ltp") or r.get("lp") or 0.0)
                 if tok and ltp > 0:
                     price_engine.ingest_tick({
-                        "tk": tok,
-                        "e": seg,
-                        "lp": ltp,
-                        "c": float(r.get("ohlc", {}).get("close") or r.get("c") or ltp),
+                        "instrument_token": tok,
+                        "exchange_segment": seg,
+                        "ltp": ltp,
+                        "close": float((r.get("ohlc") or {}).get("close") or r.get("c") or ltp),
                     })
         except Exception:
             pass
