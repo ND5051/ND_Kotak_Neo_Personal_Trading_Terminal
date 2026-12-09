@@ -1145,7 +1145,12 @@
 
         async pollQuotes() {
             try {
-                const resp = await fetch('/api/market-watch/quotes');
+                const activeWl = this.watchlists && this.watchlists[this.activeWatchlistIndex];
+                const tokenPairs = (activeWl && activeWl.items)
+                    ? activeWl.items.map(it => `${it.exchange_segment || 'nse_cm'}:${it.instrument_token}`).join(',')
+                    : '';
+                const url = tokenPairs ? `/api/market-watch/quotes?tokens=${encodeURIComponent(tokenPairs)}` : '/api/market-watch/quotes';
+                const resp = await fetch(url);
                 if (!resp.ok) return;
                 const body = await resp.json();
                 if (body && body.data && body.data.quotes) {
