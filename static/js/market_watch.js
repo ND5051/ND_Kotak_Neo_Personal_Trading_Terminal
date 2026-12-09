@@ -60,7 +60,7 @@
 
         async loadWatchlists() {
             try {
-                const resp = await fetch('/api/market-watch/watchlists');
+                const resp = await fetch('/api/market-watch/watchlists', { credentials: 'same-origin' });
                 if (resp.ok) {
                     const data = await resp.json();
                     if (data && data.data && data.data.watchlists && data.data.watchlists.length > 0) {
@@ -69,6 +69,26 @@
                 }
             } catch (err) {
                 console.debug('[MarketWatch] Could not load API watchlists, using local defaults:', err.message);
+            }
+
+            // Ensure at least 3 watchlists exist (create missing ones on backend if needed)
+            if (this.watchlists && this.watchlists.length > 0 && this.watchlists.length < 3) {
+                for (let i = this.watchlists.length + 1; i <= 3; i++) {
+                    try {
+                        const cResp = await fetch('/api/market-watch/watchlists', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            credentials: 'same-origin',
+                            body: JSON.stringify({ name: `Watchlist ${i}` })
+                        });
+                        if (cResp.ok) {
+                            const cData = await cResp.json();
+                            if (cData && cData.data && cData.data.watchlist) {
+                                this.watchlists.push(cData.data.watchlist);
+                            }
+                        }
+                    } catch (e) { /* ignore */ }
+                }
             }
 
             // Fallback to default watchlists if empty
@@ -355,7 +375,12 @@
 
                 // Backend call
                 fetch(`/api/market-watch/watchlists/${currentWl.id}/items/${item.id}`, {
-                    method: 'DELETE'
+                    method: 'DELETE',
+                    credentials: 'same-origin'
+                }).then(res => {
+                    if (!res.ok && window.terminalShell) {
+                        window.terminalShell.showToast(`Failed to persist removal of ${item.trading_symbol} (${res.status})`);
+                    }
                 }).catch(e => console.debug('[MarketWatch] Delete synced locally:', e.message));
 
                 if (window.terminalShell) {
@@ -631,6 +656,7 @@
             fetch(`/api/market-watch/watchlists/${currentWl.id}/items`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
                 body: JSON.stringify({
                     instrument_token: newItem.instrument_token,
                     exchange_segment: newItem.exchange_segment,
