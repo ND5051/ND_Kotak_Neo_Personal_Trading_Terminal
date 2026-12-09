@@ -745,12 +745,23 @@ class OptionChainService:
                 tokens.append((row.put_quote.exchange_segment or "nse_fo", row.put_quote.instrument_token))
 
         count = 0
+        wire_tokens = []
         for segment, tok in tokens:
             try:
-                self.sub_manager.subscribe(tok, segment)
+                is_new = self.sub_manager.subscribe(tok, segment)
                 count += 1
+                if is_new:
+                    wire_tokens.append({"instrument_token": tok, "exchange_segment": segment})
             except Exception:
                 pass
+
+        if wire_tokens:
+            client = self._get_neo_client()
+            if client:
+                try:
+                    client.subscribe(instrument_tokens=wire_tokens, isDepth=True)
+                except Exception as e:
+                    logger.warning(f"OptionChain WebSocket depth subscribe failed: {e}")
         return count
 
     def unsubscribe_chain_tokens(self, snapshot: OptionChainSnapshot) -> int:
