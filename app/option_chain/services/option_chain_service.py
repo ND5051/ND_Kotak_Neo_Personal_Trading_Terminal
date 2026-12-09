@@ -756,12 +756,11 @@ class OptionChainService:
                 pass
 
         if wire_tokens:
-            client = self._get_neo_client()
-            if client:
-                try:
-                    client.subscribe(instrument_tokens=wire_tokens, isDepth=True)
-                except Exception as e:
-                    logger.warning(f"OptionChain WebSocket depth subscribe failed: {e}")
+            try:
+                from app.broker.services.websocket_supervisor import ws_supervisor
+                ws_supervisor.subscribe_live_tokens(wire_tokens, is_depth=True)
+            except Exception as e:
+                logger.warning(f"OptionChain WebSocket depth subscribe failed: {e}")
         return count
 
     def unsubscribe_chain_tokens(self, snapshot: OptionChainSnapshot) -> int:
