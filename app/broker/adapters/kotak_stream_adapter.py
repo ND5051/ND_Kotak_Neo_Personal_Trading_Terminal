@@ -309,6 +309,27 @@ class KotakStreamAdapter:
         if "change" in normalized and "net_change" not in normalized:
             normalized["net_change"] = normalized["change"]
 
+        # Depth Bid/Ask Extraction from SFeedScrip.buy / SFeedScrip.sell
+        buy_levels = normalized.get("buy")
+        if isinstance(buy_levels, list) and len(buy_levels) > 0:
+            first_b = buy_levels[0]
+            bp = first_b.get("price") if isinstance(first_b, dict) else getattr(first_b, "price", None)
+            bq = first_b.get("quantity") if isinstance(first_b, dict) else getattr(first_b, "quantity", None)
+            if bp is not None and float(bp) > 0:
+                normalized["bid"] = float(bp)
+            if bq is not None and int(bq) > 0:
+                normalized["bid_qty"] = int(bq)
+
+        sell_levels = normalized.get("sell")
+        if isinstance(sell_levels, list) and len(sell_levels) > 0:
+            first_s = sell_levels[0]
+            ap = first_s.get("price") if isinstance(first_s, dict) else getattr(first_s, "price", None)
+            aq = first_s.get("quantity") if isinstance(first_s, dict) else getattr(first_s, "quantity", None)
+            if ap is not None and float(ap) > 0:
+                normalized["ask"] = float(ap)
+            if aq is not None and int(aq) > 0:
+                normalized["ask_qty"] = int(aq)
+
         if self._message_handler:
             self._message_handler(normalized)
 
