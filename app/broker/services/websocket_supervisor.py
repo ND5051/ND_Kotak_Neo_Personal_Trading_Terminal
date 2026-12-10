@@ -356,6 +356,23 @@ class WebSocketSupervisor:
                 logger.warning(f"Failed to schedule live subscription frame: {str(e)}")
                 return False
 
+    def unsubscribe_live_tokens(self, tokens: List[Dict[str, str]], is_depth: bool = False) -> bool:
+        """
+        Dynamically transmit unsubscription frames across active socket from any thread.
+        """
+        with self._lock:
+            if not self.is_connected() or not self._loop or not self._loop.is_running():
+                return False
+            try:
+                asyncio.run_coroutine_threadsafe(
+                    self.adapter.send_unsubscription(tokens, is_depth=is_depth),
+                    self._loop,
+                )
+                return True
+            except Exception as e:
+                logger.warning(f"Failed to schedule live unsubscription frame: {str(e)}")
+                return False
+
     async def _replay_subscriptions(self) -> None:
         """Replay all active instruments from SubscriptionManager upon connection."""
         try:

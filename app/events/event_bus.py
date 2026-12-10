@@ -53,7 +53,8 @@ class EventBus:
         with self._lock:
             handlers = list(self._subscribers.get(event_type, []))
 
-        logger.info(
+        log_fn = logger.debug if event_type == "PRICE_TICK_INGESTED" else logger.info
+        log_fn(
             f"Dispatching event '{event_type}' to {len(handlers)} handler(s)",
             event="EVENT_DISPATCH",
             event_type=event_type,

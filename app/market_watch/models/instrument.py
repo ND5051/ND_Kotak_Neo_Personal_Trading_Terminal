@@ -54,6 +54,7 @@ class MarketQuote:
     ask: float = 0.0
     bid_qty: int = 0
     ask_qty: int = 0
+    open_interest: int = 0
     last_trade_time: Optional[str] = None
     updated_at: float = field(default_factory=time.time)
 
@@ -74,6 +75,7 @@ class MarketQuote:
             "ask": round(self.ask, 2),
             "bid_qty": self.bid_qty,
             "ask_qty": self.ask_qty,
+            "oi": self.open_interest,
             "last_trade_time": self.last_trade_time,
             "updated_at": round(self.updated_at, 3),
         }

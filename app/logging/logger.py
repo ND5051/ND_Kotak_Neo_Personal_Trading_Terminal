@@ -102,6 +102,20 @@ def setup_logging(
         file_handler.setFormatter(formatter)
         root_logger.addHandler(file_handler)
 
+    # Silence noisy third-party protocol/transport debug loggers
+    for noisy_name in (
+        "hpack",
+        "hpack.hpack",
+        "websockets",
+        "websockets.client",
+        "urllib3",
+        "httpx",
+        "httpcore",
+        "engineio",
+        "socketio",
+    ):
+        logging.getLogger(noisy_name).setLevel(logging.WARNING)
+
 
 def get_logger(name: str) -> AppLogger:
     """Obtain a structured logger for a specific module."""

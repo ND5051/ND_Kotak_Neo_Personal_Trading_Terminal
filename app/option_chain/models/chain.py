@@ -46,6 +46,7 @@ class OptionContractQuote:
     option_type: str                          # "CE" or "PE"
     strike_price: float                       # 24500.0
     expiry_date: str                          # "2026-11-26"
+    exchange_segment: str = "nse_fo"          # "nse_fo", "bse_fo", "mcx_fo"
 
     # Touchline Market Data
     ltp: float = 0.0                          # Last Traded Price
@@ -78,7 +79,7 @@ class OptionContractQuote:
             "option_type": self.option_type,
             "strike_price": self.strike_price,
             "expiry_date": self.expiry_date,
-            "exchange_segment": "nse_fo",
+            "exchange_segment": self.exchange_segment,
             "ltp": round(self.ltp, 2),
             "last_price": round(self.ltp, 2),
             "price_change": round(self.price_change, 2),

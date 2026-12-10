@@ -61,15 +61,19 @@
         }
 
         applyTickToSide(tr, side, contract, q) {
-            const newLtp = q.ltp !== undefined ? Number(q.ltp) : contract.ltp;
+            const curLtp = Number(contract.ltp || 0);
+            const curBid = Number(contract.bid_price ?? contract.bid ?? 0);
+            const curAsk = Number(contract.ask_price ?? contract.ask ?? 0);
+
+            const newLtp = q.ltp !== undefined && Number(q.ltp) > 0 ? Number(q.ltp) : curLtp;
             const rawBid = q.bid ?? q.bp ?? q.best_bid;
             const rawAsk = q.ask ?? q.sp ?? q.best_ask;
-            const newBid = rawBid !== undefined && Number(rawBid) > 0 ? Number(rawBid) : contract.bid;
-            const newAsk = rawAsk !== undefined && Number(rawAsk) > 0 ? Number(rawAsk) : contract.ask;
+            const newBid = rawBid !== undefined && Number(rawBid) > 0 ? Number(rawBid) : curBid;
+            const newAsk = rawAsk !== undefined && Number(rawAsk) > 0 ? Number(rawAsk) : curAsk;
 
             const ltpEl = tr.querySelector(`.${side}-ltp-cell`);
-            if (ltpEl && newLtp !== contract.ltp) {
-                const isUp = newLtp > contract.ltp;
+            if (ltpEl && newLtp > 0 && newLtp !== curLtp) {
+                const isUp = newLtp > curLtp;
                 ltpEl.textContent = `₹${newLtp.toFixed(2)}`;
                 ltpEl.classList.remove('flash-green', 'flash-red');
                 void ltpEl.offsetWidth;
@@ -78,14 +82,16 @@
             }
 
             const bidEl = tr.querySelector(`.${side}-bid-cell`);
-            if (bidEl && newBid !== contract.bid) {
-                bidEl.textContent = newBid > 0 ? `₹${newBid.toFixed(2)}` : '-';
+            if (bidEl && newBid !== curBid) {
+                bidEl.textContent = newBid > 0 ? `₹${newBid.toFixed(2)}` : '₹—';
+                contract.bid_price = newBid;
                 contract.bid = newBid;
             }
 
             const askEl = tr.querySelector(`.${side}-ask-cell`);
-            if (askEl && newAsk !== contract.ask) {
-                askEl.textContent = newAsk > 0 ? `₹${newAsk.toFixed(2)}` : '-';
+            if (askEl && newAsk !== curAsk) {
+                askEl.textContent = newAsk > 0 ? `₹${newAsk.toFixed(2)}` : '₹—';
+                contract.ask_price = newAsk;
                 contract.ask = newAsk;
             }
         }

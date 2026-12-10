@@ -259,19 +259,24 @@ class KotakStreamAdapter:
             logger.error(f"Error sending subscription frame: {str(e)}", exc_info=True)
             return False
 
-    async def send_unsubscription(self, tokens: List[Dict[str, str]]) -> bool:
+    async def send_unsubscription(self, tokens: List[Dict[str, str]], is_depth: bool = False) -> bool:
         """Format and send unsubscription frame to Kotak Neo SFeed."""
         if not self._connected or not tokens:
             return False
 
         try:
             logger.info(
-                f"Transmitting SFeed unsubscription frame for {len(tokens)} instruments",
+                f"Transmitting SFeed {'depth ' if is_depth else ''}unsubscription frame for {len(tokens)} instruments",
                 event="WS_SEND_UNSUB",
                 count=len(tokens),
+                is_depth=is_depth,
             )
-            if self._socket_handle and hasattr(self._socket_handle, "unsubscribe_scrips"):
-                await self._socket_handle.unsubscribe_scrips(self._to_ws_tokens(tokens))
+            if self._socket_handle:
+                payload = self._to_ws_tokens(tokens)
+                if is_depth and hasattr(self._socket_handle, "unsubscribe_depth"):
+                    await self._socket_handle.unsubscribe_depth(payload)
+                elif hasattr(self._socket_handle, "unsubscribe_scrips"):
+                    await self._socket_handle.unsubscribe_scrips(payload)
 
             self._last_rx_timestamp = time.time()
             return True

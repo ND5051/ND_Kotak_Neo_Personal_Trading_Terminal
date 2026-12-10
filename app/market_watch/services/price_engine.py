@@ -196,6 +196,7 @@ class MarketWatchPriceEngine:
         ask = scale(packet.get("ask") or packet.get("sell_price") or first_sell_px)
         bid_qty = int(packet.get("bid_qty") or packet.get("buy_qty") or first_buy_qty)
         ask_qty = int(packet.get("ask_qty") or packet.get("sell_qty") or first_sell_qty)
+        oi_val = int(float(packet.get("open_interest") or packet.get("oi") or 0))
         ltt = packet.get("last_trade_time") or packet.get("ltt")
 
         key = (token, segment)
@@ -218,6 +219,7 @@ class MarketWatchPriceEngine:
                     ask=ask,
                     bid_qty=bid_qty,
                     ask_qty=ask_qty,
+                    open_interest=oi_val,
                     last_trade_time=str(ltt) if ltt else None,
                     updated_at=time.time(),
                 )
@@ -245,6 +247,8 @@ class MarketWatchPriceEngine:
                     quote.bid_qty = bid_qty
                 if ask_qty > 0:
                     quote.ask_qty = ask_qty
+                if oi_val > 0:
+                    quote.open_interest = oi_val
                 if ltt:
                     quote.last_trade_time = str(ltt)
                 quote.updated_at = time.time()
